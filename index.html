@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>record player</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Quicksand:wght@400;600;700&display=swap');
+
+  :root{
+    --sky-top:#160b36;
+    --sky-bot:#3a1f7a;
+    --wall:#8f74d6;
+    --wall-dark:#6f52c2;
+    --floor:#4f3aa8;
+    --panel:#f4f0ff;
+    --frame:#c6b6f2;
+    --ink:#2c1a5e;
+    --accent:#8a5cff;
+    --accent-soft:#cdbcff;
+    --gold:#ffe9b8;
+    --wave1:#4a2fa8;
+    --wave2:#6a46c9;
+    --wave3:#8a63e0;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(circle at 20% 20%, #3a2470 0%, #1c1040 60%, #0d0824 100%);
+    font-family:'Quicksand', sans-serif;
+    padding:30px 16px;
+  }
+
+  .device{
+    width:380px;
+    background:var(--frame);
+    border-radius:26px;
+    padding:14px;
+    box-shadow:
+      0 0 0 4px #ffffffaa inset,
+      0 30px 60px -20px rgba(0,0,0,.6),
+      0 0 40px rgba(138,92,255,.3);
+    position:relative;
+  }
+
+  /* bow at top */
+  .bow{
+    position:absolute;
+    top:-22px;
+    left:50%;
+    transform:translateX(-50%);
+    width:70px;
+    height:34px;
+  }
+  .bow svg{ width:100%; height:100%; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
+
+  .titlebar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:6px 10px 12px;
+    font-family:'Press Start 2P', monospace;
+    font-size:8px;
+    color:var(--ink);
+    letter-spacing:.5px;
+  }
+  .titlebar .dots span{
+    display:inline-block; width:8px; height:8px; border-radius:50%;
+    background:var(--accent); margin-left:4px; opacity:.8;
+  }
+
+  .screen{
+    position:relative;
+    border-radius:18px;
+    overflow:hidden;
+    height:300px;
+    border:3px solid #ffffffcc;
+    box-shadow:0 0 0 3px var(--wall-dark) inset;
+  }
+
+  /* scene */
+  .room{
+    position:absolute; inset:0;
+    background:linear-gradient(180deg,var(--wall) 0%, var(--wall) 62%, var(--floor) 62%, var(--floor) 100%);
+  }
+  .baseboard{
+    position:absolute; left:0; right:0; top:62%; height:4px; background:var(--wall-dark);
+  }
+
+  .window{
+    position:absolute;
+    top:26px; left:50%; transform:translateX(-50%);
+    width:200px; height:150px;
+    background:linear-gradient(180deg, var(--sky-top), var(--sky-bot));
+    border-radius:10px 10px 4px 4px;
+    border:6px solid var(--panel);
+    box-shadow:0 4px 10px rgba(0,0,0,.2);
+    overflow:hidden;
+  }
+  .window::after{ 
+    content:"";
+    position:absolute; inset:0;
+    background:
+      linear-gradient(var(--panel) 0 0) center/100% 6px no-repeat,
+      linear-gradient(90deg, var(--panel) 0 0) center/6px 100% no-repeat;
+    opacity:.9;
+  }
+  .moon{
+    position:absolute; top:16px; right:26px;
+    width:34px; height:34px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #fff6dd, var(--gold));
+    box-shadow:0 0 20px 4px rgba(255,233,184,.55);
+  }
+  .star{
+    position:absolute; background:#fff; border-radius:50%;
+    animation:twinkle 2.4s ease-in-out infinite;
+  }
+  @keyframes twinkle{ 0%,100%{opacity:.25;} 50%{opacity:1;} }
+
+  .waves{
+    position:absolute; left:0; right:0; bottom:0; height:56%;
+    overflow:hidden;
+  }
+  .waves svg{
+    position:absolute; bottom:0; left:0;
+    width:200%; height:100%;
+  }
+  .wave-back{ animation:driftL 9s linear infinite; opacity:.55; }
+  .wave-mid{ animation:driftR 6.5s linear infinite; opacity:.75; bottom:-4px; }
+  .wave-front{ animation:driftL 4.5s linear infinite; }
+  @keyframes driftL{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+  @keyframes driftR{ from{ transform:translateX(-50%);} to{ transform:translateX(0);} }
+
+  .moon-glint{
+    position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
+    width:6px; height:60%;
+    background:linear-gradient(180deg, rgba(255,233,184,.7), rgba(255,233,184,0));
+    filter:blur(1px);
+    opacity:.8;
+  }
+
+  
+  .pin{
+    position:absolute; width:16px; height:16px; z-index:3;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.3));
+  }
+  .pin.tl{ top:8px; left:8px; }
+  .pin.tr{ top:8px; right:8px; }
+  .pin.bl{ bottom:8px; left:8px; }
+  .pin.br{ bottom:8px; right:8px; }
+
+  .caption{
+    position:absolute; bottom:12px; left:0; right:0;
+    text-align:center;
+    font-size:12px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.5);
+    font-weight:600; letter-spacing:.3px;
+  }
+
+  
+  .meta{
+    padding:16px 14px 4px;
+    text-align:center;
+  }
+  .meta .track{
+    font-family:'Press Start 2P', monospace;
+    font-size:11px;
+    color:var(--ink);
+    margin-bottom:4px;
+  }
+  .meta .artist{
+    font-size:13px; color:#7a5a91; font-weight:600;
+  }
+
+  .progress-wrap{
+    padding:14px 18px 4px;
+  }
+  .progress-bar{
+    height:8px; border-radius:6px;
+    background:#fff;
+    box-shadow:0 0 0 2px var(--wall-dark) inset;
+    position:relative;
+    cursor:pointer;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; width:32%;
+    background:linear-gradient(90deg, var(--accent), var(--accent-soft));
+    border-radius:6px 0 0 6px;
+  }
+  .time-row{
+    display:flex; justify-content:space-between;
+    font-size:10px; color:#8a6b9e; margin-top:4px;
+    font-family:'Press Start 2P', monospace;
+  }
+
+  .controls{
+    display:flex; align-items:center; justify-content:center;
+    gap:20px; padding:16px 10px 6px;
+  }
+  .ctrl-btn{
+    background:var(--panel);
+    border:2px solid var(--wall-dark);
+    color:var(--ink);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 3px 0 var(--wall-dark);
+    transition:transform .08s ease;
+  }
+  .ctrl-btn:active{ transform:translateY(3px); box-shadow:0 0 0 var(--wall-dark); }
+  .ctrl-btn.small{ width:34px; height:34px; border-radius:10px; }
+  .ctrl-btn.play{ width:52px; height:52px; border-radius:14px; background:var(--accent); border-color:#7536cd; box-shadow:0 4px 0 #7f23d5; color:#fff; }
+  .ctrl-btn.play:active{ box-shadow:0 0 0 #9222dd; }
+
+  .playlist{
+    margin:14px 6px 4px;
+    background:var(--panel);
+    border-radius:14px;
+    border:2px solid var(--wall-dark);
+    max-height:120px;
+    overflow-y:auto;
+  }
+  .playlist::-webkit-scrollbar{ width:8px; }
+  .playlist::-webkit-scrollbar-thumb{ background:var(--wall-dark); border-radius:6px; }
+
+  .song{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px;
+    cursor:pointer;
+    border-bottom:1px dashed #e6b8cd;
+    font-size:12.5px; color:var(--ink); font-weight:600;
+  }
+  .song:last-child{ border-bottom:none; }
+  .song:hover{ background:var(--accent-soft); }
+  .song.active{ background:var(--accent); color:#fff; }
+  .song .note{ font-size:14px; }
+  .song .len{ margin-left:auto; font-size:10.5px; opacity:.7; }
+
+  .footer-tag{
+    text-align:center; padding:10px 0 2px;
+    font-size:10px; color:#8a6b9e;
+    letter-spacing:.5px;
+  }
+  .footer-tag b{ color:var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="device">
+  <div class="bow">
+    <svg viewBox="0 0 70 34" xmlns="http://www.w3.org/2000/svg">
+      <path d="M35 17 L5 3 Q0 3 0 10 L0 24 Q0 31 5 31 L35 17 Z" fill="#8a5cff" stroke="#5a35b8" stroke-width="2"/>
+      <path d="M35 17 L65 3 Q70 3 70 10 L70 24 Q70 31 65 31 L35 17 Z" fill="#8a5cff" stroke="#5a35b8" stroke-width="2"/>
+      <circle cx="35" cy="17" r="6" fill="#cdbcff" stroke="#5a35b8" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <div class="titlebar">
+    <span>♥ record player for kels.exe</span>
+    <span class="dots"><span></span><span></span><span></span></span>
+  </div>
+
+  <div class="screen">
+    <svg class="pin tl" viewBox="0 0 24 24"><path fill="#8a5cff" stroke="#5a35b8" stroke-width="1.5" d="M12 21s-8-5.2-8-11.2A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 8 3.8C20 15.8 12 21 12 21z"/></svg>
+    <svg class="pin tr" viewBox="0 0 24 24"><path fill="#8a5cff" stroke="#5a35b8" stroke-width="1.5" d="M12 21s-8-5.2-8-11.2A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 8 3.8C20 15.8 12 21 12 21z"/></svg>
+    <svg class="pin bl" viewBox="0 0 24 24"><path fill="#8a5cff" stroke="#5a35b8" stroke-width="1.5" d="M12 21s-8-5.2-8-11.2A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 8 3.8C20 15.8 12 21 12 21z"/></svg>
+    <svg class="pin br" viewBox="0 0 24 24"><path fill="#8a5cff" stroke="#5a35b8" stroke-width="1.5" d="M12 21s-8-5.2-8-11.2A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 8 3.8C20 15.8 12 21 12 21z"/></svg>
+
+    <div class="room">
+      <div class="window" id="window">
+        <div class="moon"></div>
+        <div class="moon-glint"></div>
+        <!-- stars generated by JS -->
+        <div class="waves">
+          <svg class="wave-back" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M0 30 Q25 10 50 30 T100 30 T150 30 T200 30 V60 H0 Z" fill="var(--wave1)"/></svg>
+          <svg class="wave-mid" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M0 34 Q25 18 50 34 T100 34 T150 34 T200 34 V60 H0 Z" fill="var(--wave2)"/></svg>
+          <svg class="wave-front" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M0 40 Q25 26 50 40 T100 40 T150 40 T200 40 V60 H0 Z" fill="var(--wave3)"/></svg>
+        </div>
+      </div>
+      <div class="baseboard"></div>
+    </div>
+
+    <div class="caption" id="caption">now playing ✧</div>
+  </div>
+
+  <div class="meta">
+    <div class="track" id="trackName">MIDNIGHT BLOOM</div>
+    <div class="artist" id="trackArtist">lofi for late nights</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="time-row"><span id="curTime">1:02</span><span id="totTime">3:14</span></div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn small" id="prevBtn" title="Previous">⏮</button>
+    <button class="ctrl-btn play" id="playBtn" title="Play/Pause">▶</button>
+    <button class="ctrl-btn small" id="nextBtn" title="Next">⏭</button>
+  </div>
+
+  <div class="playlist" id="playlist"></div>
+
+  <div class="footer-tag">made with <b>♥</b> by soph</div>
+</div>
+
+<script>
+ 
+  function normalize(str){
+    return str.toLowerCase()
+      .replace(/\.[^/.]+$/,'')      
+      .replace(/['’]/g,'')          
+      .replace(/[^a-z0-9]+/g,' ')
+      .trim();
+  }
+  function matchScore(filenameNorm, song){
+    const nameTerms = normalize(song.name).split(' ').filter(w=>w.length>2 && !['and','the','for','you','are'].includes(w));
+    const artistTerms = normalize(song.artist).split(' ').filter(w=>w.length>2);
+    let score = 0;
+    [...nameTerms, ...artistTerms].forEach(t=>{ if(t && filenameNorm.includes(t)) score++; });
+    return score;
+  }
+  function matchFileToSong(file, songs){
+    const norm = normalize(file.name);
+    let best = -1, bestScore = 0;
+    songs.forEach((s,i)=>{
+      const sc = matchScore(norm, s);
+      if(sc > bestScore){ bestScore = sc; best = i; }
+    });
+    return bestScore > 0 ? best : -1;
+  }
+
+ 
+  const win = document.getElementById('window');
+  for(let i=0;i<18;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    const size = Math.random()*2+1;
+    s.style.width = size+'px';
+    s.style.height = size+'px';
+    s.style.left = (Math.random()*80+8)+'%';
+    s.style.top = (Math.random()*50+8)+'%';
+    s.style.animationDelay = (Math.random()*2.4)+'s';
+    win.appendChild(s);
+  }
+
+
+  const songs = [
+    {note:'♪', name:"it's just you, my dear", artist:'asumuh', len:'4:25', secs:265, file:null, src:"it's just you, my dear - asumuh.mp3"},
+    {note:'♫', name:"i dont wanna be okay without you", artist:'Charlie Burg', len:'3:30', secs:210, file:null, src:"I Don't Wanna Be Okay Without You - Charlie Burg.mp3"},
+    {note:'♪', name:'in a good way', artist:'Faye Webster', len:'3:43', secs:223, file:null, src:"Faye Webster - In a Good Way.mp3"},
+    {note:'♬', name:'best guess', artist:'Lucy Dacus', len:'4:00', secs:240, file:null, src:"Lucy Dacus - Best Guess.mp3"},
+    {note:'♪', name:'everyone adores you', artist:'Matt Maltese', len:'3:23', secs:203, file:null, src:"Everyone Adores You (at least I do) - Matt Maltese.mp3"},
+    {note:'♫', name:'love letter from the sea to the shore', artist:'Delaney Bailey', len:'3:11', secs:191, file:null, src:"Love Letter From The Sea to The Shore - Delaney Bailey.mp3"},
+  ];
+
+  const playlistEl = document.getElementById('playlist');
+  const audio = new Audio();
+  let activeIdx = 0;
+  let playing = false;
+
+  function fmt(t){
+    if(!isFinite(t)) t = 0;
+    const m = Math.floor(t/60), s = Math.floor(t%60);
+    return m+':'+String(s).padStart(2,'0');
+  }
+
+  function renderPlaylist(){
+    playlistEl.innerHTML='';
+    songs.forEach((s,i)=>{
+      const div = document.createElement('div');
+      div.className = 'song' + (i===activeIdx?' active':'');
+      const loadedTag = s.file ? '🎵' : (s.src ? (s.missing ? '⚠' : '🔗') : '＋');
+      div.innerHTML = `<span class="note">${s.note}</span><span>${s.name} — <span style="opacity:.75;font-weight:500">${s.artist}</span></span><span class="len">${loadedTag} ${s.len}</span>`;
+      div.onclick = ()=> selectTrack(i, true);
+      // per-song hidden file input so you can drop in your own copy of the track to actually play it
+      const input = document.createElement('input');
+      input.type='file'; input.accept='audio/*'; input.style.display='none';
+      input.onchange = (e)=>{
+        const f = e.target.files[0];
+        if(f){
+          s.file = URL.createObjectURL(f);
+          if(i===activeIdx) loadActive(false);
+          renderPlaylist();
+        }
+      };
+      div.oncontextmenu = (e)=>{ e.preventDefault(); input.click(); };
+      div.title = s.src
+        ? 'Click to play (auto-linked to local file). Right-click to override with a different file.'
+        : 'Click to play. Right-click (or long-press) to load your own audio file for this track.';
+      playlistEl.appendChild(div);
+      playlistEl.appendChild(input);
+    });
+  }
+
+  function selectTrack(i, autoplay){
+    activeIdx = i;
+    loadActive(autoplay);
+  }
+
+  function loadActive(autoplay){
+    const s = songs[activeIdx];
+    document.getElementById('trackName').textContent = s.name;
+    document.getElementById('trackArtist').textContent = s.artist;
+    document.getElementById('totTime').textContent = s.len;
+    document.getElementById('curTime').textContent = '0:00';
+    document.getElementById('progressFill').style.width='0%';
+
+    if(s.file){
+      audio.src = s.file;
+      if(autoplay){ audio.play(); playing = true; }
+      document.getElementById('caption').textContent = playing ? 'now playing ✧' : 'paused...';
+    } else if(s.src){
+      audio.src = encodeURI(s.src);
+      if(autoplay){
+        audio.play().then(()=>{ playing = true; s.missing = false; document.getElementById('caption').textContent = 'now playing ✧'; renderPlaylist(); })
+        .catch(()=>{ playing = false; s.missing = true; document.getElementById('caption').textContent = `couldn't find "${s.src}" next to this html file`; renderPlaylist(); });
+      } else {
+        document.getElementById('caption').textContent = 'linked to local file — press play';
+      }
+    } else {
+      audio.removeAttribute('src');
+      playing = false;
+      document.getElementById('caption').textContent = 'right-click a track to load your own file ♡';
+    }
+    document.getElementById('playBtn').textContent = playing ? '❚❚' : '▶';
+    renderPlaylist();
+  }
+
+  audio.addEventListener('timeupdate', ()=>{
+    if(!audio.duration) return;
+    const pct = (audio.currentTime/audio.duration*100);
+    document.getElementById('progressFill').style.width = pct+'%';
+    document.getElementById('curTime').textContent = fmt(audio.currentTime);
+  });
+  audio.addEventListener('loadedmetadata', ()=>{
+    document.getElementById('totTime').textContent = fmt(audio.duration);
+  });
+  audio.addEventListener('ended', ()=>{
+    activeIdx = (activeIdx+1)%songs.length;
+    loadActive(true);
+  });
+
+  document.getElementById('playBtn').onclick = ()=>{
+    const s = songs[activeIdx];
+    if(!s.file && !s.src){
+      // no file linked or loaded for this track — prompt to load one
+      const inputs = playlistEl.querySelectorAll('input[type=file]');
+      inputs[activeIdx].click();
+      return;
+    }
+    if(!audio.src){ loadActive(true); return; }
+    if(playing){ audio.pause(); playing=false; document.getElementById('playBtn').textContent='▶'; document.getElementById('caption').textContent='paused...'; }
+    else {
+      audio.play().then(()=>{ playing=true; s.missing=false; document.getElementById('playBtn').textContent='❚❚'; document.getElementById('caption').textContent='now playing ✧'; })
+      .catch(()=>{ s.missing=true; document.getElementById('caption').textContent = s.src ? `couldn't find "${s.src}" next to this html file` : 'could not play this file'; renderPlaylist(); });
+    }
+  };
+  document.getElementById('nextBtn').onclick = ()=>{
+    activeIdx = (activeIdx+1)%songs.length; selectTrack(activeIdx, true);
+  };
+  document.getElementById('prevBtn').onclick = ()=>{
+    activeIdx = (activeIdx-1+songs.length)%songs.length; selectTrack(activeIdx, true);
+  };
+  document.getElementById('progressBar').onclick = (e)=>{
+    if(!audio.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pct = (e.clientX-rect.left)/rect.width;
+    audio.currentTime = pct*audio.duration;
+  };
+
+  renderPlaylist();
+  loadActive(false);
+</script>
+</body>
+</html>
